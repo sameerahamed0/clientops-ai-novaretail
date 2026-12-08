@@ -1,0 +1,99 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: clientops-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-clientops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clientops_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-clientops_ai}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-clientops} -d ${POSTGRES_DB:-clientops_ai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: clientops-backend
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-clientops}:${POSTGRES_PASSWORD:-clientops_dev_password}@postgres:5432/${POSTGRES_DB:-clientops_ai}
+      UPLOAD_DIR: /app/uploads
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-compose-dev-secret-change-in-production-32chars}
+      AI_PROVIDER_MODE: ${AI_PROVIDER_MODE:-demo}
+      EMBEDDING_PROVIDER_MODE: ${EMBEDDING_PROVIDER_MODE:-demo_hash}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:5174,http://localhost:3000,http://localhost:3001,http://localhost
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    container_name: clientops-worker
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-clientops}:${POSTGRES_PASSWORD:-clientops_dev_password}@postgres:5432/${POSTGRES_DB:-clientops_ai}
+      UPLOAD_DIR: /app/uploads
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-compose-dev-secret-change-in-production-32chars}
+      EMBEDDING_PROVIDER_MODE: ${EMBEDDING_PROVIDER_MODE:-demo_hash}
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
+    container_name: clientops-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  storefront:
+    build:
+      context: .
+      dockerfile: novaretail-storefront/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
+    container_name: novaretail-storefront
+    restart: unless-stopped
+    ports:
+      - "3001:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  uploads_data:

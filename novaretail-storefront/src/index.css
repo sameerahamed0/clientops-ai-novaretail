@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 25% 98%;
+    --foreground: 226 30% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 226 30% 11%;
+    --primary: 263 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 12% 94%;
+    --secondary-foreground: 226 30% 14%;
+    --muted: 240 12% 94%;
+    --muted-foreground: 225 14% 44%;
+    --border: 240 14% 89%;
+    --accent: 205 90% 56%;
+    --accent-foreground: 0 0% 100%;
+    --radius: 1rem;
+  }
+
+  .dark {
+    --background: 230 25% 6%;
+    --foreground: 220 20% 96%;
+    --card: 230 22% 10%;
+    --card-foreground: 220 20% 96%;
+    --primary: 263 86% 66%;
+    --primary-foreground: 230 25% 8%;
+    --secondary: 230 18% 15%;
+    --secondary-foreground: 220 20% 96%;
+    --muted: 230 18% 15%;
+    --muted-foreground: 220 14% 64%;
+    --border: 230 18% 18%;
+    --accent: 205 90% 60%;
+    --accent-foreground: 230 25% 8%;
+  }
+}
+
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 35px -15px rgba(15, 23, 42, 0.12);
+}
+
+.dark .liquid-glass {
+  background: rgba(17, 19, 28, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 14px 40px -15px rgba(0, 0, 0, 0.55);
+}
+
+.liquid-ambient-bg {
+  background-image:
+    radial-gradient(at 15% 10%, rgba(124, 58, 237, 0.12) 0px, transparent 48%),
+    radial-gradient(at 85% 20%, rgba(56, 189, 248, 0.1) 0px, transparent 45%);
+}
+
+.dark .liquid-ambient-bg {
+  background-image:
+    radial-gradient(at 15% 10%, rgba(139, 92, 246, 0.18) 0px, transparent 50%),
+    radial-gradient(at 85% 20%, rgba(56, 189, 248, 0.13) 0px, transparent 45%);
+}
